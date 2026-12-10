@@ -1,14 +1,12 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { addDays, addMinutes, startOfWeek } from "date-fns";
-import { toast } from "sonner";
 import { AlertTriangle, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/auth";
-import { errorMessage } from "@/lib/api";
 import type { Interview, InterviewType, Interviewer } from "@/lib/types";
 import { DECISIONS } from "@/lib/meta";
 import { cn } from "@/lib/utils";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Avatar, Kbd, Logo } from "@/components/ui/bits";
 import { WeekCalendar } from "@/components/calendar/WeekCalendar";
 
@@ -61,34 +59,6 @@ function useSampleWeek() {
   }, []);
 }
 
-function DemoButton({ size = "lg", children, className }: { size?: "md" | "lg"; children: React.ReactNode; className?: string }) {
-  const { startDemo, user } = useAuth();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  return (
-    <Button
-      variant="primary"
-      size={size}
-      loading={busy}
-      className={className}
-      onClick={async () => {
-        if (user) return navigate("/app");
-        setBusy(true);
-        try {
-          await startDemo();
-          navigate("/app");
-        } catch (e) {
-          toast.error(errorMessage(e));
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      {children}
-    </Button>
-  );
-}
-
 function Feature({ kicker, title, children, visual, flip }: { kicker: string; title: React.ReactNode; children: React.ReactNode; visual: React.ReactNode; flip?: boolean }) {
   return (
     <div className="grid items-center gap-10 border-t border-line py-16 lg:grid-cols-2 lg:gap-16">
@@ -129,7 +99,9 @@ export default function Landing() {
                 <ButtonLink to="/login" variant="ghost" size="sm">
                   Log in
                 </ButtonLink>
-                <DemoButton size="md">Try the demo</DemoButton>
+                <ButtonLink to="/register" variant="primary">
+                  Get started
+                </ButtonLink>
               </>
             )}
           </div>
@@ -149,14 +121,16 @@ export default function Landing() {
             Panelday finds a time that works for every interviewer, blocks double-bookings before they happen, and gives candidates a link to book themselves.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <DemoButton>
-              Open the live demo <ArrowRight />
-            </DemoButton>
-            <ButtonLink to="/register" size="lg">
-              Create a workspace
+            <ButtonLink to={user ? "/app" : "/register"} variant="primary" size="lg">
+              {user ? "Open your calendar" : "Create a free workspace"} <ArrowRight />
             </ButtonLink>
+            {!user && (
+              <ButtonLink to="/login" size="lg">
+                Log in
+              </ButtonLink>
+            )}
           </div>
-          <p className="mt-4 text-sm text-subtle">No sign-up for the demo. You get a private, pre-filled workspace for 24 hours.</p>
+          <p className="mt-4 text-sm text-subtle">Free to use. Your booking link is ready the moment you sign up.</p>
 
           {/* The real calendar, read-only, with a sample week */}
           <div className="relative mt-16">
@@ -364,7 +338,7 @@ export default function Landing() {
             ["Frontend", "React 19, TypeScript, Vite, Tailwind CSS, TanStack Query with optimistic updates, date-fns."],
             ["Calendar", "Custom week grid with pointer-event drag, 15-minute snapping, overlap layout and a live now line."],
             ["Backend", "Express 5, MongoDB with Mongoose, Zod validation, JWT sessions via jose, rate limiting."],
-            ["Scheduling", "Timezone-aware slot maths, per-interviewer conflict detection, self-expiring demo sandboxes."],
+            ["Scheduling", "Timezone-aware slot maths, per-interviewer conflict detection, booking slots re-checked on the server."],
           ].map(([k, v]) => (
             <div key={k} className="border-t border-line pt-4">
               <dt className="font-mono text-xs text-muted">{k}</dt>
@@ -380,9 +354,9 @@ export default function Landing() {
             Your next interview loop, <span className="mark">sorted by Friday.</span>
           </h2>
           <div className="mt-8 flex justify-center">
-            <DemoButton>
-              Open the live demo <ArrowRight />
-            </DemoButton>
+            <ButtonLink to={user ? "/app" : "/register"} variant="primary" size="lg">
+              {user ? "Open your calendar" : "Create your workspace"} <ArrowRight />
+            </ButtonLink>
           </div>
         </div>
       </section>

@@ -20,8 +20,6 @@ export interface User {
   bookingSlug: string;
   bookingIntro: string;
   availability: Availability;
-  isDemo?: boolean;
-  expiresAt?: string;
 }
 
 export interface Interviewer {

@@ -5,8 +5,6 @@ Schedule interviews around a whole hiring panel: a drag-and-drop calendar, doubl
 **Live app:** https://panelday.vercel.app
 **API repo:** [Interview_Schedular_Backend](https://github.com/rahulprmr18/Interview_Schedular_Backend)
 
-> **Try it in one click.** Press **Open the live demo** on the home page. You get a private workspace pre-filled with a realistic week of interviews. It's yours alone and deletes itself after 24 hours.
-
 ![Panelday landing page](docs/screenshots/landing.png)
 
 ## Features

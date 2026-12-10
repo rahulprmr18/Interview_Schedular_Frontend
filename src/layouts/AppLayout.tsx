@@ -151,7 +151,7 @@ export function AppLayout() {
           <Avatar person={{ name: user.name, color: "ink" }} className="size-8 ring-0" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{user.name}</p>
-            <p className="truncate text-xs text-subtle">{user.isDemo ? "Demo workspace" : user.email}</p>
+            <p className="truncate text-xs text-subtle">{user.email}</p>
           </div>
           <Button variant="ghost" size="icon" onClick={toggle} aria-label={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}>
             {resolved === "dark" ? <Sun /> : <Moon />}
@@ -175,16 +175,6 @@ export function AppLayout() {
   return (
     <ShellContext.Provider value={shell}>
       <div className="flex h-dvh flex-col">
-        {user.isDemo && (
-          <div className="flex shrink-0 items-center justify-center gap-2 bg-lime px-4 py-1.5 text-center text-[13px] text-[#0d0d0b]">
-            <span>
-              <strong className="font-semibold">Demo workspace.</strong> It's private to you and resets after 24 hours.
-            </span>
-            <Link to="/register" className="font-semibold underline underline-offset-2">
-              Create a real one
-            </Link>
-          </div>
-        )}
         <div className="flex min-h-0 flex-1">
           <aside className="hidden w-[232px] shrink-0 border-r border-line bg-bg lg:block">{sidebar}</aside>
           {mobileNav && (

@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError, TOKEN_KEY } from "@/lib/api";
 import type { User } from "@/lib/types";
-import { localTimeZone } from "@/lib/utils";
 
 interface AuthValue {
   user: User | null;
@@ -11,7 +10,6 @@ interface AuthValue {
   signIn: (token: string, user: User) => void;
   signOut: () => void;
   setUser: (user: User) => void;
-  startDemo: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -43,11 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, [queryClient]);
 
-  const startDemo = useCallback(async () => {
-    const { token, user: demo } = await api<{ token: string; user: User }>("/auth/demo", { method: "POST", body: { timezone: localTimeZone() } });
-    signIn(token, demo);
-  }, [signIn]);
-
   useEffect(() => {
     if (!localStorage.getItem(TOKEN_KEY)) return;
     let cancelled = false;
@@ -73,6 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("pd:auth-expired", expired);
   }, [signOut]);
 
-  const value = useMemo(() => ({ user, loading, signIn, signOut, setUser, startDemo }), [user, loading, signIn, signOut, startDemo]);
+  const value = useMemo(() => ({ user, loading, signIn, signOut, setUser }), [user, loading, signIn, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

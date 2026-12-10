@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/context/auth";
 import { api, errorMessage } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -14,13 +13,13 @@ import { Logo } from "@/components/ui/bits";
 const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/app");
 
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
-  const { user, signIn, startDemo } = useAuth();
+  const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState<"" | "form" | "demo">("");
+  const [busy, setBusy] = useState(false);
   useDocumentTitle(mode === "login" ? "Log in" : "Create a workspace");
 
   if (user && !busy) return <Navigate to={next} replace />;
@@ -28,7 +27,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setBusy("form");
+    setBusy(true);
     try {
       const body = mode === "login" ? { email: form.email, password: form.password } : { ...form, timezone: localTimeZone() };
       const { token, user: me } = await api<{ token: string; user: User }>(`/auth/${mode}`, { method: "POST", body });
@@ -38,19 +37,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     } catch (err) {
       setError(errorMessage(err));
     } finally {
-      setBusy("");
-    }
-  };
-
-  const demo = async () => {
-    setBusy("demo");
-    try {
-      await startDemo();
-      navigate("/app", { replace: true });
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setBusy("");
+      setBusy(false);
     }
   };
 
@@ -63,23 +50,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
         <h1 className="text-2xl font-bold">{mode === "login" ? "Log in to Panelday" : "Create your workspace"}</h1>
         <p className="mt-1 text-sm text-muted">{mode === "login" ? "Pick up your hiring week where you left it." : "Free. Your booking link is ready the moment you sign up."}</p>
 
-        <button
-          onClick={demo}
-          disabled={Boolean(busy)}
-          className="group mt-6 flex w-full items-center justify-between rounded-xl border border-dashed border-fg/40 px-4 py-3 text-left transition-colors hover:border-fg hover:bg-lime/40 disabled:opacity-60"
-        >
-          <span>
-            <span className="block text-sm font-semibold">{busy === "demo" ? "Setting up your sandbox…" : "Just looking? Open a demo"}</span>
-            <span className="block text-xs text-muted">Pre-filled, private to you, gone in 24 hours</span>
-          </span>
-          <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-subtle">
-          <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
-        </div>
-
-        <form onSubmit={submit} className="space-y-3.5">
+        <form onSubmit={submit} className="mt-6 space-y-3.5">
           {mode === "register" && <Input label="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" required />}
           <Input label="Work email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" required />
           <Input
@@ -96,7 +67,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
               {error}
             </p>
           )}
-          <Button type="submit" variant="ink" size="lg" className="w-full" loading={busy === "form"}>
+          <Button type="submit" variant="ink" size="lg" className="w-full" loading={busy}>
             {mode === "login" ? "Log in" : "Create workspace"}
           </Button>
         </form>
