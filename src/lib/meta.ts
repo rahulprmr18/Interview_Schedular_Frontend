@@ -1,24 +1,27 @@
-import type { Decision, InterviewType, Mode, PersonColor, Status } from "./types";
+import type { Decision, Interview, InterviewType, Mode, PersonColor, Status } from "./types";
 
-export const TYPES: { id: InterviewType; label: string; short: string }[] = [
-  { id: "screen", label: "Phone screen", short: "Screen" },
-  { id: "technical", label: "Technical", short: "Tech" },
-  { id: "system", label: "System design", short: "Design" },
-  { id: "culture", label: "Culture fit", short: "Culture" },
-  { id: "final", label: "Final round", short: "Final" },
+/** Interview types are drawn as transit lines, each with a short line code */
+export const TYPES: { id: InterviewType; label: string; code: string }[] = [
+  { id: "screen", label: "Phone screen", code: "PH" },
+  { id: "technical", label: "Technical", code: "TE" },
+  { id: "system", label: "System design", code: "SD" },
+  { id: "culture", label: "Culture fit", code: "CU" },
+  { id: "final", label: "Final round", code: "FN" },
 ];
 export const typeLabel = (t: InterviewType) => TYPES.find((x) => x.id === t)?.label ?? t;
+export const typeCode = (t: InterviewType) => TYPES.find((x) => x.id === t)?.code ?? "??";
 
-/** CSS custom properties for an interview type's fill, edge and text */
+/** Sets --l (line colour) and --on-l (text on a solid line colour) for an interview type */
 export const typeStyle = (t: InterviewType) =>
-  ({ "--fill": `var(--t-${t})`, "--edge": `var(--t-${t}-edge)`, color: "var(--t-text)" }) as React.CSSProperties;
+  ({ "--l": `var(--line-${t})`, "--on-l": t === "culture" ? "#111111" : "#ffffff" }) as React.CSSProperties;
 
-export const MODES: { id: Mode; label: string }[] = [
-  { id: "video", label: "Video call" },
-  { id: "phone", label: "Phone" },
-  { id: "onsite", label: "On-site" },
+export const MODES: { id: Mode; label: string; board: string }[] = [
+  { id: "video", label: "Video call", board: "VIDEO" },
+  { id: "phone", label: "Phone", board: "PHONE" },
+  { id: "onsite", label: "On-site", board: "ONSITE" },
 ];
 export const modeLabel = (m: Mode) => MODES.find((x) => x.id === m)?.label ?? m;
+export const modeBoard = (m: Mode) => MODES.find((x) => x.id === m)?.board ?? m;
 
 export const STATUSES: { id: Status; label: string }[] = [
   { id: "scheduled", label: "Scheduled" },
@@ -27,6 +30,21 @@ export const STATUSES: { id: Status; label: string }[] = [
   { id: "cancelled", label: "Cancelled" },
 ];
 export const statusLabel = (s: Status) => STATUSES.find((x) => x.id === s)?.label ?? s;
+
+export type ServiceTone = "ontime" | "boarding" | "live" | "departed" | "cancelled";
+
+/** How an interview reads on a departure board right now */
+export function serviceStatus(i: Pick<Interview, "status" | "start" | "end">, now = new Date()): { label: string; tone: ServiceTone } {
+  const start = new Date(i.start).getTime();
+  const end = new Date(i.end).getTime();
+  const t = now.getTime();
+  if (i.status === "cancelled") return { label: "Cancelled", tone: "cancelled" };
+  if (i.status === "no_show") return { label: "Missed", tone: "cancelled" };
+  if (i.status === "completed" || t >= end) return { label: "Departed", tone: "departed" };
+  if (t >= start) return { label: "In session", tone: "live" };
+  if (start - t <= 10 * 60_000) return { label: "Boarding", tone: "boarding" };
+  return { label: "On time", tone: "ontime" };
+}
 
 // Ordered from strongest "no" to strongest "yes" so the scale reads left to right
 export const DECISIONS: { id: Decision; label: string; color: string }[] = [
@@ -37,13 +55,14 @@ export const DECISIONS: { id: Decision; label: string; color: string }[] = [
 ];
 export const decisionMeta = (d: Decision) => DECISIONS.find((x) => x.id === d)!;
 
+// Interviewer badge colours (stored names kept for compatibility, shown in the station palette)
 export const PERSON_COLORS: Record<PersonColor, string> = {
   ink: "bg-fg text-bg",
-  lime: "bg-[#d6ff3d] text-[#0d0d0b]",
-  sky: "bg-[#9cc8ff] text-[#0d0d0b]",
-  coral: "bg-[#ffb199] text-[#0d0d0b]",
-  teal: "bg-[#8fe0d0] text-[#0d0d0b]",
-  rose: "bg-[#ffadc9] text-[#0d0d0b]",
+  lime: "bg-[#ffd21f] text-[#111]",
+  sky: "bg-[#0068c9] text-white",
+  coral: "bg-[#ff8a5c] text-[#111]",
+  teal: "bg-[#00924a] text-white",
+  rose: "bg-[#cf0069] text-white",
 };
 
 export const DURATIONS = [15, 30, 45, 60, 75, 90, 120];

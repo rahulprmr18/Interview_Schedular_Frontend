@@ -64,7 +64,7 @@ export default function InterviewsPage() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Interviews</h1>
+            <h1 className="sign text-5xl">Interviews</h1>
             <p className="mt-1 text-sm text-muted">Every interview in your workspace, newest decisions first where it matters.</p>
           </div>
           <Button variant="primary" onClick={() => shell.newInterview()}>
@@ -82,7 +82,7 @@ export default function InterviewsPage() {
               className={cn("-mb-px flex h-10 items-center gap-2 border-b-2 px-3 text-sm whitespace-nowrap transition-colors", tab === t.id ? "border-fg font-medium text-fg" : "border-transparent text-muted hover:text-fg")}
             >
               {t.label}
-              <span className={cn("rounded px-1.5 font-mono text-[11px] tnum", t.id === "feedback" && counts[t.id] ? "bg-warn-soft text-warn" : "bg-surface-2 text-muted")}>{counts[t.id] ?? 0}</span>
+              <span className={cn("rounded px-1.5 text-[11px]", t.id === "feedback" && counts[t.id] ? "bg-warn-soft text-warn" : "bg-surface-2 text-muted")}>{counts[t.id] ?? 0}</span>
             </button>
           ))}
         </div>
@@ -133,13 +133,13 @@ export default function InterviewsPage() {
                 <section key={g.day.toISOString()}>
                   <h2 className="mb-2 flex items-baseline gap-2 font-sans text-sm font-semibold tracking-normal">
                     {dayLabel(g.day)}
-                    <span className="font-mono text-xs font-normal text-subtle">{format(g.day, "d MMM yyyy")}</span>
+                    <span className="text-xs font-normal text-subtle">{format(g.day, "d MMM yyyy")}</span>
                   </h2>
-                  <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                  <ul className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface">
                     {g.items.map((i) => (
                       <li key={i._id}>
                         <button onClick={() => shell.openInterview(i)} className="group grid w-full grid-cols-[4.5rem_1fr_auto] items-center gap-4 px-4 py-3 text-left hover:bg-surface-2/60 sm:grid-cols-[4.5rem_8.5rem_1fr_auto_auto]">
-                          <span className="font-mono text-sm tnum">
+                          <span className="text-sm">
                             {clock(i.start)}
                             <span className="block text-[11px] text-subtle">{clock(i.end)}</span>
                           </span>

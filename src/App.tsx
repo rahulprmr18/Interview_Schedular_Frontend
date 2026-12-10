@@ -7,6 +7,7 @@ const Landing = lazy(() => import("./pages/Landing"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const BookingPage = lazy(() => import("./pages/BookingPage"));
 const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const DeparturesPage = lazy(() => import("./pages/DeparturesPage"));
 const InterviewsPage = lazy(() => import("./pages/InterviewsPage"));
 const InsightsPage = lazy(() => import("./pages/InsightsPage"));
 const TeamPage = lazy(() => import("./pages/TeamPage"));
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="book/:slug" element={<BookingPage />} />
         <Route path="app" element={<AppLayout />}>
           <Route index element={<CalendarPage />} />
+          <Route path="departures" element={<DeparturesPage />} />
           <Route path="interviews" element={<InterviewsPage />} />
           <Route path="insights" element={<InsightsPage />} />
           <Route path="team" element={<TeamPage />} />

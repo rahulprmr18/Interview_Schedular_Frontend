@@ -1,20 +1,21 @@
 import { useDocumentTitle } from "@/hooks/misc";
 import { ButtonLink } from "@/components/ui/button";
+import { SplitFlap } from "@/components/board/SplitFlap";
 
 export default function NotFound() {
   useDocumentTitle("Not found");
   return (
-    <div className="graph flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono text-sm text-muted">404 · slot not found</p>
-      <h1 className="mt-3 text-5xl font-extrabold tracking-[-0.04em]">
-        Nothing is <span className="mark">booked here.</span>
-      </h1>
-      <p className="mt-4 max-w-sm text-muted">The page you're after has moved, or the link has a typo.</p>
+    <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+      <div className="rounded-md bg-board px-5 py-4 text-[clamp(18px,4vw,30px)] text-board-amber">
+        <SplitFlap text="404 NO SERVICE" length={14} />
+      </div>
+      <h1 className="sign mt-8 text-6xl sm:text-7xl">Platform not found.</h1>
+      <p className="mt-3 max-w-sm text-muted">This page has been withdrawn, or the link has a typo.</p>
       <div className="mt-8 flex gap-2">
         <ButtonLink to="/" variant="primary">
-          Go home
+          Back to the concourse
         </ButtonLink>
-        <ButtonLink to="/app">Open the calendar</ButtonLink>
+        <ButtonLink to="/app">Open the timetable</ButtonLink>
       </div>
     </div>
   );

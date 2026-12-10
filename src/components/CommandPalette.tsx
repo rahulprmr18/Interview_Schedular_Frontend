@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, CalendarDays, CornerDownLeft, List, Moon, Plus, Search, Settings, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CornerDownLeft, List, Moon, Plus, Search, Settings, TrainFront, Users } from "lucide-react";
 import { useInterviews } from "@/hooks/data";
 import { useTheme } from "@/context/theme";
 import { clock, cn, dayLabel } from "@/lib/utils";
@@ -34,7 +34,8 @@ export function CommandPalette({ open, onClose, onOpenInterview, onNew }: { open
     const go = (path: string) => () => navigate(path);
     const actions: Item[] = [
       { id: "new", label: "New interview", icon: <Plus />, hint: <Kbd>N</Kbd>, run: onNew },
-      { id: "cal", label: "Go to calendar", icon: <CalendarDays />, run: go("/app") },
+      { id: "cal", label: "Go to timetable", icon: <CalendarDays />, run: go("/app") },
+      { id: "dep", label: "Go to departures board", icon: <TrainFront />, run: go("/app/departures") },
       { id: "list", label: "Go to interviews", icon: <List />, run: go("/app/interviews") },
       { id: "ins", label: "Go to insights", icon: <BarChart3 />, run: go("/app/insights") },
       { id: "team", label: "Go to team", icon: <Users />, run: go("/app/team") },
@@ -50,7 +51,7 @@ export function CommandPalette({ open, onClose, onOpenInterview, onNew }: { open
             hint: (
               <span className="flex items-center gap-2">
                 <TypeTag type={i.type} />
-                <span className="font-mono text-xs text-muted">
+                <span className="text-xs text-muted">
                   {dayLabel(i.start)} {clock(i.start)}
                 </span>
               </span>

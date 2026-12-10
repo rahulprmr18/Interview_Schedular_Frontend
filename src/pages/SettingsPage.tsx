@@ -18,10 +18,10 @@ function Section({ title, description, children }: { title: string; description:
   return (
     <section className="grid gap-5 border-t border-line py-8 md:grid-cols-[240px_1fr]">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="sign text-2xl">{title}</h2>
         <p className="mt-1 text-sm text-muted">{description}</p>
       </div>
-      <div className="rounded-xl border border-line bg-surface p-5">{children}</div>
+      <div className="rounded-md border border-line bg-surface p-5">{children}</div>
     </section>
   );
 }
@@ -30,7 +30,13 @@ export default function SettingsPage() {
   useDocumentTitle("Settings");
   const { user, setUser } = useAuth();
   const qc = useQueryClient();
-  const zones = useMemo(() => Intl.supportedValuesOf("timeZone"), []);
+  const savedZone = user!.timezone;
+  // Browsers list some zones under older names (Chrome: Asia/Calcutta for Asia/Kolkata), so make sure the saved one is
+  // always an option; otherwise the select falls back to the first zone and saving the profile would quietly change it
+  const zones = useMemo(() => {
+    const all = Intl.supportedValuesOf("timeZone");
+    return all.includes(savedZone) ? all : [...all, savedZone].sort();
+  }, [savedZone]);
   const [profile, setProfile] = useState({ name: user!.name, timezone: user!.timezone });
   const [hours, setHours] = useState<Availability>(user!.availability);
   const [booking, setBooking] = useState({ bookingSlug: user!.bookingSlug, bookingIntro: user!.bookingIntro });
@@ -51,7 +57,7 @@ export default function SettingsPage() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <h1 className="sign text-5xl">Settings</h1>
         <p className="mt-1 mb-6 text-sm text-muted">Your working hours shape the slot finder and the times candidates can book.</p>
 
         <Section title="Profile" description="Your name is shown to candidates on your booking page.">
@@ -73,7 +79,7 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Working hours" description="Interviews outside these hours are greyed out on the calendar and never suggested.">
-          <p className="text-[13px] font-medium text-muted">Days</p>
+          <p className="sign-label text-muted">Days</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {ORDER.map((d) => (
               <button
@@ -115,7 +121,7 @@ export default function SettingsPage() {
 
         <Section title="Booking link" description="Send this to candidates so they can pick a slot themselves. It only offers times you're free.">
           <div className="flex items-center gap-2 rounded-lg border border-line bg-surface-2/50 p-2 pl-3">
-            <span className="min-w-0 flex-1 truncate font-mono text-sm">{link}</span>
+            <span className="min-w-0 flex-1 truncate text-sm">{link}</span>
             <Button
               size="sm"
               onClick={async () => {
@@ -138,7 +144,7 @@ export default function SettingsPage() {
             />
             <Textarea label="Message to candidates" value={booking.bookingIntro} maxLength={280} onChange={(e) => setBooking({ ...booking, bookingIntro: e.target.value })} placeholder="A line about what the call covers" />
             <div>
-              <p className="text-[13px] font-medium text-muted">Lengths candidates can choose</p>
+              <p className="sign-label text-muted">Lengths candidates can choose</p>
               <div className="mt-1.5 flex gap-1.5">
                 {[15, 30, 45, 60].map((d) => (
                   <button

@@ -52,7 +52,7 @@ export function ThemedToaster() {
     <Toaster
       theme={resolved}
       position="bottom-right"
-      toastOptions={{ classNames: { toast: "!rounded-xl !border-line !font-sans", title: "!text-sm" } }}
+      toastOptions={{ classNames: { toast: "!rounded-md !border-line !font-sans", title: "!text-sm" } }}
     />
   );
 }

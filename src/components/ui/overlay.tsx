@@ -36,7 +36,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 animate-fade bg-[#0d0d0b]/30" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade bg-black/35" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
@@ -44,11 +44,11 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
         aria-labelledby={titleId}
         className="relative flex h-full w-full max-w-[520px] animate-sheet flex-col border-l border-line bg-surface shadow-2xl"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-5">
-          <h2 id={titleId} className="truncate text-base font-semibold">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 bg-rule px-5 text-bg">
+          <h2 id={titleId} className="sign truncate text-2xl">
             {title}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="text-bg/70 hover:bg-bg/10 hover:text-bg">
             <X />
           </Button>
         </div>
@@ -81,17 +81,17 @@ export function Dialog({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
-      <div className="absolute inset-0 animate-fade bg-[#0d0d0b]/35" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade bg-black/40" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        className={cn("relative w-full max-w-md animate-in rounded-xl border border-line bg-surface shadow-2xl", className)}
+        className={cn("relative w-full max-w-md animate-in overflow-hidden rounded-md border border-line bg-surface shadow-2xl", className)}
       >
         {title && (
-          <div className="border-b border-line px-5 py-3.5">
-            <h2 id={titleId} className="text-base font-semibold">
+          <div className="bg-rule px-5 py-3 text-bg">
+            <h2 id={titleId} className="sign text-xl">
               {title}
             </h2>
           </div>

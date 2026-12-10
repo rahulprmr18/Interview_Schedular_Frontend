@@ -94,7 +94,7 @@ export default function TeamPage() {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Team</h1>
+            <h1 className="sign text-5xl">Team</h1>
             <p className="mt-1 text-sm text-muted">The people who sit on interview panels. Panelday stops anyone being booked twice.</p>
           </div>
           <Button variant="primary" onClick={() => setEditing(null)}>
@@ -116,7 +116,7 @@ export default function TeamPage() {
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {team.map((p) => (
-                <li key={p._id} className="group rounded-xl border border-line bg-surface p-4">
+                <li key={p._id} className="group rounded-md border border-line bg-surface p-4">
                   <div className="flex items-start gap-3">
                     <Avatar person={p} className="size-10 text-sm ring-0" />
                     <div className="min-w-0 flex-1">
@@ -133,9 +133,9 @@ export default function TeamPage() {
                     </div>
                   </div>
                   <div className="mt-5">
-                    <div className="flex justify-between text-xs text-muted">
-                      <span>Next 7 days</span>
-                      <span className="font-mono tnum">
+                    <div className="flex items-baseline justify-between text-xs text-muted">
+                      <span className="sign-label">Next 7 days</span>
+                      <span>
                         {plural(p.upcoming ?? 0, "interview")} · {minutesLabel(p.minutes ?? 0)}
                       </span>
                     </div>
@@ -143,7 +143,7 @@ export default function TeamPage() {
                       <div className="h-full rounded-full bg-fg" style={{ width: `${((p.minutes ?? 0) / maxMinutes) * 100}%` }} />
                     </div>
                   </div>
-                  {p.email && <p className="mt-3 truncate font-mono text-xs text-subtle">{p.email}</p>}
+                  {p.email && <p className="mt-3 truncate text-xs text-subtle">{p.email}</p>}
                 </li>
               ))}
             </ul>

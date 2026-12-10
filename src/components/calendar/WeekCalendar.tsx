@@ -6,7 +6,7 @@ import { typeLabel, typeStyle } from "@/lib/meta";
 import { layoutDay } from "@/lib/layout";
 import { clock, cn } from "@/lib/utils";
 import { useNow } from "@/hooks/misc";
-import { AvatarStack } from "../ui/bits";
+import { AvatarStack, LineBadge } from "../ui/bits";
 
 const SNAP = 15;
 const DAY_MIN = 24 * 60;
@@ -55,7 +55,7 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
   // Start the view around the working day (or just before "now")
   useLayoutEffect(() => {
     const hour = scrollToHour ?? Math.max(0, Math.min(new Date().getHours() - 1, availability ? toMinutes(availability.start) / 60 : 8));
-    if (scroller.current) scroller.current.scrollTop = hour * hourHeight;
+    if (scroller.current) scroller.current.scrollTop = Math.max(0, hour * hourHeight - 14); // keep the first hour label in view
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -157,18 +157,14 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
       {/* Day headers */}
-      <div className="grid shrink-0 border-b border-line bg-surface" style={{ gridTemplateColumns: columns }}>
-        <div className="flex items-end justify-center pb-2 font-mono text-[10px] text-subtle">{format(now, "OOO")}</div>
+      <div className="grid shrink-0 border-b-2 border-rule bg-surface" style={{ gridTemplateColumns: columns }}>
+        <div className="sign-label flex items-end justify-center pb-2 text-[10px] text-subtle">{format(now, "OOO")}</div>
         {days.map((day) => (
-          <div key={day.toISOString()} className="flex items-baseline gap-1.5 border-l border-line px-3 py-2.5">
-            <span className="text-xs font-medium text-muted uppercase">{format(day, "EEE")}</span>
-            <span
-              className={cn(
-                "font-display text-lg leading-none font-semibold tnum",
-                isToday(day) && "-my-1 rounded-md bg-lime px-1.5 py-1 text-[#0d0d0b]"
-              )}
-            >
-              {format(day, "d")}
+          <div key={day.toISOString()} className={cn("flex items-center gap-2 border-l border-line px-3 py-2", isToday(day) && "bg-signal text-white")}>
+            <span className="sign text-[26px] leading-none">{format(day, "d")}</span>
+            <span className={cn("sign-label leading-tight", isToday(day) ? "text-white/85" : "text-muted")}>
+              {format(day, "EEE")}
+              <span className="block font-semibold tracking-normal normal-case opacity-80">{format(day, "MMM")}</span>
             </span>
           </div>
         ))}
@@ -179,12 +175,12 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
           {/* Hour gutter */}
           <div className="relative select-none">
             {Array.from({ length: 23 }, (_, h) => (
-              <span key={h} className="absolute right-2 -translate-y-1/2 font-mono text-[10px] text-subtle" style={{ top: (h + 1) * hourHeight }}>
+              <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] font-semibold text-muted" style={{ top: (h + 1) * hourHeight }}>
                 {String(h + 1).padStart(2, "0")}:00
               </span>
             ))}
             {days.some((d) => isToday(d)) && (
-              <span className="absolute right-1 z-20 -translate-y-1/2 rounded bg-lime px-1 font-mono text-[10px] font-semibold text-[#0d0d0b]" style={{ top: nowMinute * pxPerMin }}>
+              <span className="absolute right-1 z-20 -translate-y-1/2 rounded-[2px] bg-signal px-1 text-[11px] font-bold text-white" style={{ top: nowMinute * pxPerMin }}>
                 {clock(now)}
               </span>
             )}
@@ -197,7 +193,7 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
             style={{
               gridColumn: `span ${cols} / span ${cols}`,
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              backgroundImage: `linear-gradient(to bottom, var(--grid) 1px, transparent 1px)`,
+              backgroundImage: `linear-gradient(to bottom, var(--line) 1px, transparent 1px)`,
               backgroundSize: `100% ${hourHeight}px`,
             }}
             onPointerDown={startCreate}
@@ -214,11 +210,11 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
                   {working &&
                     (workingDay ? (
                       <>
-                        <div className="pointer-events-none absolute inset-x-0 top-0 bg-offhours/70" style={{ height: working.start * pxPerMin }} />
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-offhours/70" style={{ top: working.end * pxPerMin }} />
+                        <div className="hatch pointer-events-none absolute inset-x-0 top-0 bg-closed/60" style={{ height: working.start * pxPerMin }} />
+                        <div className="hatch pointer-events-none absolute inset-x-0 bottom-0 bg-closed/60" style={{ top: working.end * pxPerMin }} />
                       </>
                     ) : (
-                      <div className="pointer-events-none absolute inset-0 bg-offhours/70" />
+                      <div className="hatch pointer-events-none absolute inset-0 bg-closed/60" />
                     ))}
 
                   {byDay[dayIndex].map(({ item: i, column, columns: n }) => {
@@ -240,7 +236,7 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
                           width: `calc(${100 / n}% - 4px)`,
                         }}
                         className={cn(
-                          "group absolute z-10 overflow-hidden rounded-md border-l-[3px] border-[var(--edge)] bg-[var(--fill)] px-1.5 text-left ring-1 ring-surface transition-[opacity,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-fg",
+                          "group absolute z-10 overflow-hidden rounded-[3px] border-l-4 border-[var(--l)] bg-[color-mix(in_srgb,var(--l)_14%,var(--surface))] px-1.5 text-left text-fg ring-1 ring-surface transition-[opacity,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-signal",
                           !readOnly && "hover:shadow-md active:cursor-grabbing",
                           dragging && "opacity-30",
                           i.status === "cancelled" && "opacity-55 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgb(0_0_0/0.06)_6px_8px)]",
@@ -257,7 +253,8 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
                         }}
                         aria-label={`${typeLabel(i.type)} with ${i.candidate.name}, ${clock(i.start)} to ${clock(i.end)}`}
                       >
-                        <span className={cn("flex items-center gap-1 truncate pt-0.5 text-[12.5px] leading-tight font-semibold", i.status === "cancelled" && "line-through")}>
+                        <span className={cn("flex items-center gap-1 truncate pt-0.5 text-[12.5px] leading-tight font-bold", i.status === "cancelled" && "line-through")}>
+                          {height > 24 && <LineBadge type={i.type} className="h-4 min-w-6 text-[11px]" />}
                           {i.status === "completed" && <Check className="size-3 shrink-0" />}
                           {i.status === "no_show" && <UserX className="size-3 shrink-0" />}
                           {i.status === "cancelled" && <CircleSlash className="size-3 shrink-0" />}
@@ -265,7 +262,7 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
                           <span className="truncate">{i.candidate.name}</span>
                         </span>
                         {height > 34 && (
-                          <span className="block truncate font-mono text-[10.5px] leading-snug opacity-75">
+                          <span className="block truncate text-[11px] leading-snug font-medium text-muted">
                             {clock(i.start)}–{clock(i.end)} · {typeLabel(i.type)}
                           </span>
                         )}
@@ -294,8 +291,8 @@ export function WeekCalendar({ days, interviews, availability, readOnly, hourHei
 
                   {today && (
                     <div className="pointer-events-none absolute inset-x-0 z-20" style={{ top: nowMinute * pxPerMin }}>
-                      <div className="relative h-0.5 bg-fg">
-                        <span className="absolute -top-[5px] -left-[5px] size-3 rounded-full border-2 border-fg bg-lime" />
+                      <div className="relative h-0.5 bg-signal">
+                        <span className="absolute -top-[4px] -left-[4px] size-2.5 rounded-full bg-signal" />
                       </div>
                     </div>
                   )}
@@ -313,11 +310,11 @@ function Ghost({ top, bottom, pxPerMin, label }: { top: number; bottom: number; 
   const base = startOfDay(new Date());
   return (
     <div
-      className="pointer-events-none absolute inset-x-1 z-30 rounded-md border-2 border-fg bg-lime/80 px-1.5 py-0.5 text-[#0d0d0b] shadow-lg"
+      className="pointer-events-none absolute inset-x-1 z-30 rounded-[3px] border-2 border-dashed border-signal bg-signal/10 px-1.5 py-0.5 text-fg shadow-lg backdrop-blur-[1px]"
       style={{ top: top * pxPerMin, height: Math.max(SNAP, bottom - top) * pxPerMin }}
     >
       <p className="truncate text-[12px] font-semibold">{label}</p>
-      <p className="font-mono text-[10.5px]">
+      <p className="text-[11px] font-semibold">
         {clock(addMinutes(base, top))}–{clock(addMinutes(base, bottom))}
       </p>
     </div>

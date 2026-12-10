@@ -102,13 +102,13 @@ function InterviewDetails({ interview: i, onEdit, onChange, onDeleted }: { inter
         <div className="flex flex-wrap items-center gap-2">
           <TypeTag type={i.type} />
           <StatusTag interview={i} />
-          {i.source === "booking" && <span className="rounded-md bg-lime px-2 py-0.5 text-xs font-medium text-[#0d0d0b]">Booked via link</span>}
+          {i.source === "booking" && <span className="sign-label rounded-[3px] bg-notice px-1.5 py-0.5 text-[#111]">Booked via link</span>}
         </div>
-        <p className="mt-3 font-display text-2xl leading-tight font-semibold">{i.candidate.name}</p>
+        <p className="sign mt-3 text-4xl">{i.candidate.name}</p>
         <p className="text-sm text-muted">{[i.role, i.candidate.email].filter(Boolean).join(" · ") || "No role or email yet"}</p>
       </div>
 
-      <dl className="divide-y divide-line rounded-xl border border-line">
+      <dl className="divide-y divide-line rounded-md border border-line">
         <Row icon={<Clock />} label="When">
           <span className="font-medium">{dayLabel(i.start)}</span>, {clock(i.start)}–{clock(i.end)}
           <span className="block text-xs text-subtle">
@@ -138,7 +138,7 @@ function InterviewDetails({ interview: i, onEdit, onChange, onDeleted }: { inter
 
       {i.notes && (
         <div>
-          <p className="text-[13px] font-medium text-muted">Notes</p>
+          <p className="sign-label text-muted">Notes</p>
           <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">{i.notes}</p>
         </div>
       )}
@@ -221,7 +221,7 @@ function InterviewDetails({ interview: i, onEdit, onChange, onDeleted }: { inter
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 px-4 py-3 text-sm">
-      <dt className="flex w-20 shrink-0 items-center gap-2 text-muted [&_svg]:size-4">
+      <dt className="sign-label flex w-24 shrink-0 items-center gap-2 text-muted [&_svg]:size-4">
         {icon} {label}
       </dt>
       <dd className="min-w-0 flex-1">{children}</dd>
@@ -242,9 +242,9 @@ function Scorecard({ interview, onSaved }: { interview: Interview; onSaved: (i: 
   if (existing && !open) {
     const d = decisionMeta(existing.decision);
     return (
-      <section className="rounded-xl border border-line p-4">
+      <section className="rounded-md border border-line p-4">
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-medium text-muted">Scorecard</p>
+          <p className="sign-label text-muted">Scorecard</p>
           <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
             <Pencil /> Edit
           </Button>
@@ -253,7 +253,7 @@ function Scorecard({ interview, onSaved }: { interview: Interview; onSaved: (i: 
           <span className="inline-flex items-center gap-2 rounded-lg border border-line px-2.5 py-1 text-sm font-medium">
             <span className="size-2.5 rounded-full" style={{ background: d.color }} /> {d.label}
           </span>
-          <span className="font-mono text-sm tnum">{existing.rating}/5</span>
+          <span className="text-sm">{existing.rating}/5</span>
         </div>
         {existing.notes && <p className="mt-3 text-sm leading-relaxed text-muted">{existing.notes}</p>}
       </section>
@@ -261,10 +261,10 @@ function Scorecard({ interview, onSaved }: { interview: Interview; onSaved: (i: 
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-fg/15 bg-surface-2/50 p-4">
-      <p className="font-display text-base font-semibold">How did it go?</p>
+    <section className="space-y-4 rounded-md border border-fg/15 bg-surface-2/50 p-4">
+      <p className="sign text-2xl">How did it go?</p>
       <div>
-        <p className="text-[13px] font-medium text-muted">Overall rating</p>
+        <p className="sign-label text-muted">Overall rating</p>
         <div className="mt-1.5 flex gap-1.5" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
@@ -274,7 +274,7 @@ function Scorecard({ interview, onSaved }: { interview: Interview; onSaved: (i: 
               aria-checked={rating === n}
               onClick={() => setRating(n)}
               className={cn(
-                "size-9 rounded-lg border font-mono text-sm transition-colors",
+                "size-9 rounded-[4px] border text-sm font-bold transition-colors",
                 n <= rating ? "border-fg bg-fg text-bg" : "border-line bg-surface text-muted hover:border-subtle"
               )}
             >
@@ -284,7 +284,7 @@ function Scorecard({ interview, onSaved }: { interview: Interview; onSaved: (i: 
         </div>
       </div>
       <div>
-        <p className="text-[13px] font-medium text-muted">Recommendation</p>
+        <p className="sign-label text-muted">Recommendation</p>
         <div className="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Recommendation">
           {DECISIONS.map((d) => (
             <button
@@ -442,8 +442,8 @@ function InterviewForm({
 
         <div>
           <div className="flex items-center justify-between">
-            <p className="text-[13px] font-medium text-muted">Panel</p>
-            <button type="button" onClick={() => setSuggesting((s) => !s)} className="inline-flex items-center gap-1 text-[13px] font-medium text-fg underline decoration-lime decoration-2 underline-offset-4">
+            <p className="sign-label text-muted">Panel</p>
+            <button type="button" onClick={() => setSuggesting((s) => !s)} className="inline-flex items-center gap-1 text-[13px] font-medium text-fg underline decoration-signal decoration-2 underline-offset-4">
               <Sparkles className="size-3.5" /> Find a time
             </button>
           </div>
@@ -517,7 +517,7 @@ function InterviewForm({
         )}
       </div>
       <div className="sticky bottom-0 flex items-center gap-2 border-t border-line bg-surface px-5 py-3">
-        <p className="mr-auto font-mono text-xs text-muted">
+        <p className="mr-auto text-xs text-muted">
           {format(start, "EEE d MMM")} · {clock(start)}–{clock(end)}
         </p>
         <Button onClick={onCancel}>Cancel</Button>
@@ -542,7 +542,7 @@ function SlotFinder({ interviewers, duration, from, onPick }: { interviewers: st
   const error = failure ? errorMessage(failure) : "";
 
   return (
-    <div className="mt-3 rounded-xl border border-line bg-surface-2/40 p-3">
+    <div className="mt-3 rounded-md border border-line bg-surface-2/40 p-3">
       <p className="text-xs text-muted">
         Free {minutesLabel(duration)} slots inside working hours{interviewers.length ? " where the whole panel is available" : ""}:
       </p>
@@ -555,7 +555,7 @@ function SlotFinder({ interviewers, duration, from, onPick }: { interviewers: st
             <p className="text-xs font-medium">{dayLabel(new Date(`${d.date}T12:00:00`))}</p>
             <div className="mt-1 flex flex-wrap gap-1">
               {d.slots.map((s) => (
-                <button key={s} type="button" onClick={() => onPick(new Date(s))} className="rounded-md border border-line bg-surface px-2 py-1 font-mono text-xs hover:border-fg hover:bg-lime hover:text-[#0d0d0b]">
+                <button key={s} type="button" onClick={() => onPick(new Date(s))} className="rounded-md border border-line bg-surface px-2 py-1 text-xs hover:border-fg hover:bg-fg hover:text-bg">
                   {clock(s)}
                 </button>
               ))}

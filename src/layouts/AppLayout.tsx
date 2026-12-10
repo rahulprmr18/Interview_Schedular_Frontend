@@ -1,38 +1,49 @@
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BarChart3, CalendarDays, Copy, List, LogOut, Menu, Moon, Plus, Search, Settings, Sun, Users, X } from "lucide-react";
+import { addMinutes, format } from "date-fns";
+import { ChevronDown, Copy, ExternalLink, Keyboard, LogOut, Menu, Moon, Plus, Search, Sun } from "lucide-react";
 import { useAuth } from "@/context/auth";
 import { useTheme } from "@/context/theme";
 import { ShellContext } from "@/context/shell";
 import { useTeam } from "@/hooks/data";
-import { useShortcuts } from "@/hooks/misc";
+import { useNow, useShortcuts } from "@/hooks/misc";
 import type { Interview } from "@/lib/types";
-import { bookingUrl, cn, roundUpTo } from "@/lib/utils";
-import { addMinutes } from "date-fns";
+import { bookingUrl, cn, initials, roundUpTo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Avatar, Kbd, Logo, Spinner } from "@/components/ui/bits";
+import { Kbd, Logo, Spinner, StationClock } from "@/components/ui/bits";
 import { Dialog } from "@/components/ui/overlay";
 import { InterviewSheet, type SheetState } from "@/components/InterviewSheet";
 import { CommandPalette } from "@/components/CommandPalette";
 
 const NAV = [
-  { to: "/app", label: "Calendar", icon: CalendarDays, end: true },
-  { to: "/app/interviews", label: "Interviews", icon: List },
-  { to: "/app/insights", label: "Insights", icon: BarChart3 },
-  { to: "/app/team", label: "Team", icon: Users },
-  { to: "/app/settings", label: "Settings", icon: Settings },
+  { to: "/app", label: "Timetable", end: true },
+  { to: "/app/departures", label: "Departures" },
+  { to: "/app/interviews", label: "Interviews" },
+  { to: "/app/insights", label: "Insights" },
+  { to: "/app/team", label: "Team" },
+  { to: "/app/settings", label: "Settings" },
 ];
 
 const SHORTCUTS: [string, string][] = [
   ["N", "New interview"],
   ["Ctrl / ⌘ K", "Search and commands"],
-  ["T", "Jump to today (calendar)"],
+  ["T", "Jump to today (timetable)"],
   ["← →", "Previous / next week"],
   ["W  ·  D", "Week or day view"],
   ["?", "Show shortcuts"],
 ];
+
+function SignClock() {
+  const now = useNow(1000);
+  return (
+    <span className="hidden items-center gap-2 lg:flex" aria-hidden>
+      <StationClock size={26} light />
+      <span className="sign text-[22px] text-white tabular-nums">{format(now, "HH:mm")}</span>
+    </span>
+  );
+}
 
 export function AppLayout() {
   const { user, loading, signOut } = useAuth();
@@ -44,14 +55,28 @@ export function AppLayout() {
   const [sheet, setSheet] = useState<SheetState>(null);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
-  const [mobileNav, setMobileNav] = useState(false);
+  const [menu, setMenu] = useState<"" | "user" | "nav">("");
   const [navPath, setNavPath] = useState(location.pathname);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close the mobile menu after navigating
+  // Close menus after navigating
   if (navPath !== location.pathname) {
     setNavPath(location.pathname);
-    setMobileNav(false);
+    setMenu("");
   }
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menuRef.current?.contains(e.target as Node)) setMenu("");
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menu]);
 
   const openInterview = useCallback((interview: Interview) => setSheet({ kind: "view", interview }), []);
   const newInterview = useCallback((start?: Date, end?: Date) => {
@@ -89,121 +114,107 @@ export function AppLayout() {
   const copyLink = async () => {
     await navigator.clipboard.writeText(bookingUrl(user.bookingSlug));
     toast.success("Booking link copied");
+    setMenu("");
   };
 
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center justify-between px-4">
-        <Link to="/app" aria-label="Panelday home">
-          <Logo />
-        </Link>
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileNav(false)} aria-label="Close menu">
-          <X />
-        </Button>
-      </div>
-      <div className="space-y-2 px-3">
-        <Button variant="primary" className="w-full justify-between" onClick={() => newInterview()}>
-          <span className="inline-flex items-center gap-2">
-            <Plus /> New interview
-          </span>
-          <Kbd className="border-[#0d0d0b]/20 bg-transparent text-[#0d0d0b]/70 shadow-none">N</Kbd>
-        </Button>
-        <button
-          onClick={() => setPalette(true)}
-          className="flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-subtle hover:border-subtle"
-        >
-          <Search className="size-4" /> Search
-          <Kbd className="ml-auto">Ctrl K</Kbd>
-        </button>
-      </div>
-      <nav className="mt-4 space-y-0.5 px-3" aria-label="Main">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                "flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors [&_svg]:size-4",
-                isActive ? "bg-fg font-medium text-bg" : "text-muted hover:bg-surface-2 hover:text-fg"
-              )
-            }
-          >
-            <Icon /> {label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="mt-auto space-y-3 p-3">
-        <div className="rounded-xl border border-line bg-surface p-3">
-          <p className="text-xs font-medium">Your booking link</p>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-muted">/book/{user.bookingSlug}</p>
-          <div className="mt-2 flex gap-1.5">
-            <Button size="sm" className="flex-1" onClick={copyLink}>
-              <Copy /> Copy
-            </Button>
-            <a href={`/book/${user.bookingSlug}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-lg border border-line px-2.5 text-[13px] font-medium hover:bg-surface-2">
-              Open
-            </a>
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5 px-1">
-          <Avatar person={{ name: user.name, color: "ink" }} className="size-8 ring-0" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{user.name}</p>
-            <p className="truncate text-xs text-subtle">{user.email}</p>
-          </div>
-          <Button variant="ghost" size="icon" onClick={toggle} aria-label={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}>
-            {resolved === "dark" ? <Sun /> : <Moon />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Sign out"
-            onClick={() => {
-              signOut();
-              navigate("/");
-            }}
-          >
-            <LogOut />
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
+  const tab = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      "relative flex h-14 items-center px-3 text-[14px] font-semibold transition-colors",
+      isActive ? "text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-signal" : "text-white/60 hover:text-white"
+    );
+  const menuItem = "flex w-full items-center gap-2.5 rounded-[3px] px-3 py-2 text-left text-sm hover:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted";
 
   return (
     <ShellContext.Provider value={shell}>
       <div className="flex h-dvh flex-col">
-        <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-[232px] shrink-0 border-r border-line bg-bg lg:block">{sidebar}</aside>
-          {mobileNav && (
-            <div className="fixed inset-0 z-40 lg:hidden">
-              <div className="absolute inset-0 bg-[#0d0d0b]/30" onClick={() => setMobileNav(false)} />
-              <aside className="relative h-full w-[260px] animate-sheet border-r border-line bg-bg">{sidebar}</aside>
-            </div>
-          )}
-          <main className="flex min-w-0 flex-1 flex-col">
-            <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3 lg:hidden">
-              <Button variant="ghost" size="icon" onClick={() => setMobileNav(true)} aria-label="Open menu">
-                <Menu />
+        <header className="relative z-30 shrink-0 bg-[#111] text-white dark:bg-black">
+          <div className="flex h-14 items-center gap-2 px-3 sm:px-5" ref={menuRef}>
+            <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/10 hover:text-white md:hidden" onClick={() => setMenu(menu === "nav" ? "" : "nav")} aria-label="Menu" aria-expanded={menu === "nav"}>
+              <Menu />
+            </Button>
+            <Link to="/app" aria-label="Panelday home" className="mr-3">
+              <Logo inverted />
+            </Link>
+            <nav className="hidden md:flex" aria-label="Main">
+              {NAV.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.end} className={tab}>
+                  {n.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="ml-auto flex items-center gap-2">
+              <button onClick={() => setPalette(true)} className="hidden h-8 items-center gap-2 rounded-[4px] border border-white/20 px-2.5 text-sm text-white/70 hover:border-white/50 hover:text-white sm:flex" aria-label="Search">
+                <Search className="size-4" /> <span className="hidden xl:inline">Search</span>
+                <Kbd className="hidden border-white/20 bg-transparent text-white/60 xl:inline-flex">Ctrl K</Kbd>
+              </button>
+              <SignClock />
+              <Button variant="primary" size="sm" onClick={() => newInterview()} className="ml-1">
+                <Plus /> <span className="hidden sm:inline">New interview</span>
               </Button>
-              <Logo className="text-[17px]" />
-              <Button variant="primary" size="icon" className="ml-auto" onClick={() => newInterview()} aria-label="New interview">
-                <Plus />
-              </Button>
+              <button onClick={() => setMenu(menu === "user" ? "" : "user")} className="flex items-center gap-1 rounded-[4px] p-1 hover:bg-white/10" aria-haspopup="menu" aria-expanded={menu === "user"} aria-label="Account menu">
+                <span className="flex size-7 items-center justify-center rounded-[3px] bg-white text-xs font-bold text-[#111]">{initials(user.name)}</span>
+                <ChevronDown className="size-4 text-white/60" />
+              </button>
             </div>
-            <Suspense
-              fallback={
-                <div className="flex flex-1 items-center justify-center">
-                  <Spinner />
+
+            {menu === "user" && (
+              <div role="menu" className="absolute top-full right-3 mt-1 w-72 animate-in rounded-md border border-line bg-surface p-1.5 text-fg shadow-2xl sm:right-5">
+                <div className="px-3 py-2.5">
+                  <p className="truncate font-semibold">{user.name}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
                 </div>
-              }
-            >
-              <Outlet />
-            </Suspense>
-          </main>
-        </div>
+                <div className="my-1 border-t border-line" />
+                <p className="sign-label px-3 pt-1.5 text-subtle">Booking link</p>
+                <p className="truncate px-3 pb-1 text-xs text-muted">/book/{user.bookingSlug}</p>
+                <button role="menuitem" className={menuItem} onClick={copyLink}>
+                  <Copy /> Copy booking link
+                </button>
+                <a role="menuitem" className={menuItem} href={`/book/${user.bookingSlug}`} target="_blank" rel="noreferrer">
+                  <ExternalLink /> Open booking page
+                </a>
+                <div className="my-1 border-t border-line" />
+                <button role="menuitem" className={menuItem} onClick={toggle}>
+                  {resolved === "dark" ? <Sun /> : <Moon />} {resolved === "dark" ? "Light mode" : "Dark mode"}
+                </button>
+                <button role="menuitem" className={menuItem} onClick={() => (setHelp(true), setMenu(""))}>
+                  <Keyboard /> Keyboard shortcuts
+                </button>
+                <button
+                  role="menuitem"
+                  className={menuItem}
+                  onClick={() => {
+                    signOut();
+                    navigate("/");
+                  }}
+                >
+                  <LogOut /> Sign out
+                </button>
+              </div>
+            )}
+            {menu === "nav" && (
+              <nav className="absolute inset-x-0 top-full animate-in border-t border-white/10 bg-[#111] p-2 md:hidden dark:bg-black" aria-label="Main">
+                {NAV.map((n) => (
+                  <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cn("sign block rounded-[3px] px-3 py-2.5 text-2xl", isActive ? "bg-signal text-white" : "text-white/80 hover:bg-white/10")}>
+                    {n.label}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
+          </div>
+        </header>
+
+        <main className="flex min-h-0 flex-1 flex-col">
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center">
+                <Spinner />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
       </div>
 
       <InterviewSheet state={sheet} onClose={() => setSheet(null)} team={team} known={known} />
